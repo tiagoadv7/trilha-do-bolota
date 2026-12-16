@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../models/progresso.dart';
@@ -7,6 +8,7 @@ import '../tema.dart';
 import '../widgets/animacoes.dart';
 import '../widgets/cartoes.dart';
 import '../widgets/desenhos.dart';
+import '../widgets/seta.dart';
 
 class ResultadoScreen extends StatefulWidget {
   final ResumoLicao resumo;
@@ -29,7 +31,8 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
       ..falar(
         widget.resumo.cartaoCompleto
             ? 'Você completou o cartão! Chame um adulto para ganhar o seu prêmio!'
-            : '$_parabens Você terminou a lição!',
+            : '$_parabens Você terminou a lição! '
+                  'Clique no botão da seta para voltar para a trilha!',
       );
   }
 
@@ -37,6 +40,23 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
   Widget build(BuildContext context) {
     final r = widget.resumo;
     return Scaffold(
+      // Fixo embaixo, para a seta e o botão aparecerem sem rolar a tela.
+      bottomNavigationBar: SafeArea(
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: BotaoGuiado(
+                texto: 'Voltar para a trilha',
+                icone: FontAwesomeIcons.route,
+                aoTocar: _voltar,
+              ),
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -118,11 +138,6 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 26),
-                  ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Voltar para a trilha'),
-                  ),
                 ],
               ),
             ),
@@ -130,6 +145,11 @@ class _ResultadoScreenState extends State<ResultadoScreen> {
         ),
       ),
     );
+  }
+
+  void _voltar() {
+    Navigator.of(context).pop();
+    context.read<AudioService>().falar('Clique na bolinha amarela!');
   }
 
   Widget _linha(String nome, String valor) => Padding(

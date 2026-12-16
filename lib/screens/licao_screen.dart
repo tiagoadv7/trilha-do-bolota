@@ -13,6 +13,7 @@ import '../tema.dart';
 import '../widgets/animacoes.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/pecas.dart';
+import '../widgets/seta.dart';
 import 'resultado_screen.dart';
 
 class LicaoScreen extends StatefulWidget {
@@ -34,6 +35,8 @@ class _LicaoScreenState extends State<LicaoScreen> {
     'Que legal!',
     'Acertou!',
   ];
+
+  static const _convite = 'Clique em continuar!';
 
   late final Partida _partida;
   late final AudioService _audio;
@@ -84,13 +87,19 @@ class _LicaoScreenState extends State<LicaoScreen> {
       case Resultado.acertou:
         _elogio = _elogios[Random().nextInt(_elogios.length)];
         _audio.tocar(Efeito.acerto);
-        _audio.falar('$_elogio ${ex.certo.toLowerCase()}.');
+        _audio.falar('$_elogio ${ex.certo.toLowerCase()}. $_convite');
+        // Lembra de novo se a criança ficar parada.
+        _relogio = Timer(
+          const Duration(seconds: 9),
+          () => _audio.falar(_convite),
+        );
       case Resultado.ignorado:
         break;
     }
   }
 
   void _continuar() {
+    _relogio?.cancel();
     if (_partida.ultimo) {
       final resumo = context.read<Progresso>().concluir(
         widget.indice,
@@ -178,7 +187,8 @@ class _LicaoScreenState extends State<LicaoScreen> {
                 Row(
                   children: [
                     IconButton.filled(
-                      onPressed: () => _audio.falar(ex.fala),
+                      onPressed: () =>
+                          _audio.falar(_partida.resolvido ? _convite : ex.fala),
                       tooltip: 'Ouvir de novo',
                       style: IconButton.styleFrom(
                         backgroundColor: primaryColor,
@@ -387,7 +397,11 @@ class _LicaoScreenState extends State<LicaoScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: _continuar, child: const Text('Continuar')),
+          BotaoGuiado(
+            texto: 'Continuar',
+            icone: FontAwesomeIcons.circleArrowRight,
+            aoTocar: _continuar,
+          ),
         ],
       ),
     );

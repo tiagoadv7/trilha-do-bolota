@@ -10,6 +10,7 @@ import '../tema.dart';
 import '../widgets/animacoes.dart';
 import '../widgets/cartoes.dart';
 import '../widgets/desenhos.dart';
+import '../widgets/seta.dart';
 import 'inicio_screen.dart';
 import 'licao_screen.dart';
 
@@ -119,6 +120,15 @@ class _TrilhaTabState extends State<TrilhaTab> {
                             width: 160,
                             child: _Parada(indice: i, atual: i == atual),
                           ),
+                        // Do lado livre, apontando para a parada da vez.
+                        Positioned(
+                          left: _x(atual, w) - lado * 76 - 20,
+                          top: _y(atual) - 20,
+                          child: SetaGuia(
+                            tamanho: 40,
+                            direcao: Offset(lado.toDouble(), 0),
+                          ),
+                        ),
                         Positioned(
                           left: _x(atual, w) + lado * w * 0.34 - 46,
                           top: _y(atual) - 46,

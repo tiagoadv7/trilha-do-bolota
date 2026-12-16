@@ -36,7 +36,7 @@ class _BoasVindasScreenState extends State<BoasVindasScreen> {
     });
     context.read<AudioService>().falar(
       'Oi${nome.isEmpty ? '' : ', $nome'}! Eu sou o Bolota! '
-      'Toque na bolinha que está pulando para brincar.',
+      'Clique na bolinha amarela para brincar!',
     );
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const InicioScreen()),

@@ -13,6 +13,7 @@ import 'package:trilha_do_bolota/screens/resultado_screen.dart';
 import 'package:trilha_do_bolota/services/audio_service.dart';
 import 'package:trilha_do_bolota/tema.dart';
 import 'package:trilha_do_bolota/widgets/pecas.dart';
+import 'package:trilha_do_bolota/widgets/seta.dart';
 
 class AudioFalso extends AudioService {
   AudioFalso() : super(ligado: () => true);
@@ -128,12 +129,16 @@ void main() {
             espelho.tocar(i);
             await esperar(t, 300);
           }
+          expect(audio.falas.last, contains('Clique em continuar'));
+          expect(find.byType(SetaGuia), findsOneWidget);
           await t.tap(find.text('Continuar'));
           await esperar(t);
           if (espelho.ultimo) break;
           espelho.avancar();
         }
         expect(find.byType(ResultadoScreen), findsOneWidget);
+        // Visível sem precisar rolar.
+        expect(find.text('Voltar para a trilha').hitTestable(), findsOneWidget);
         expect(progresso.estrelas[indice], 3);
       }
       expect(progresso.figurinhas.length, palavras.length);
@@ -167,6 +172,12 @@ void main() {
     await t.tap(find.text(ex.certo));
     await esperar(t);
     expect(find.text('+1 moeda'), findsOneWidget);
+
+    // Se a criança ficar parada, ouve o convite de novo.
+    final antes = audio.falas.length;
+    await esperar(t, 9500);
+    expect(audio.falas.length, antes + 1);
+    expect(audio.falas.last, 'Clique em continuar!');
   });
 
   testWidgets('área dos adultos só abre com a conta certa', (t) async {
